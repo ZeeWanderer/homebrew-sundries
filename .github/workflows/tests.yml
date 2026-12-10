@@ -13,9 +13,7 @@ on:
       - .github/workflows/tests.yml
 
 concurrency:
-  # Only PR formula builds need to wait for the cache warmer.
-  # Push runs perform setup and syntax checks without using the build cache.
-  group: ${{ github.event_name == 'pull_request' && 'retinue-build-cache' || format('{0}-{1}', github.workflow, github.ref) }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 permissions: {}
@@ -38,48 +36,9 @@ jobs:
       pull-requests: read
     steps:
       - name: Set up Homebrew
-        id: set-up-homebrew
         uses: Homebrew/actions/setup-homebrew@eb02c69dbabdb66ff183c614f4ce7ab3c077592c # 2026.10.12.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Cache Homebrew Bundler RubyGems
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.set-up-homebrew.outputs.gems-path }}
-          key: ${{ runner.os }}-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
-          restore-keys: ${{ runner.os }}-rubygems-
-
-      - name: Locate Retinue build cache
-        run: |
-          {
-            echo "WFCLI_BUILD_CACHE_ROOT=$(brew --cache)/wfcli-build"
-            echo "SCCACHE_DIR=$(brew --cache)/wfcli-build/sccache"
-          } >> "$GITHUB_ENV"
-
-      - name: Install cache compressor
-        if: github.event_name == 'pull_request'
-        run: brew install zstd
-
-      - name: Restore Retinue build cache
-        if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ env.WFCLI_BUILD_CACHE_ROOT }}/cargo
-            ${{ env.WFCLI_BUILD_CACHE_ROOT }}/rebar3
-            ${{ env.WFCLI_BUILD_CACHE_ROOT }}/vcpkg/archives
-            ${{ env.WFCLI_BUILD_CACHE_ROOT }}/vcpkg/downloads
-          key: linux-wfcli-build-v3-pr-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: linux-wfcli-build-v3-master-
-
-      - name: Restore sccache
-        if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ env.SCCACHE_DIR }}
-          key: linux-wfcli-sccache-v1-pr-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: linux-wfcli-sccache-v1-master-
 
       - run: brew test-bot --only-cleanup-before
 
