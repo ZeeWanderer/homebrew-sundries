@@ -25,8 +25,8 @@ install_cmake() {
         output="$(cmake --version)"
         version="${output%%$'\n'*}"
         version="${version##* }"
-        sorted="$(printf '%s\n' 3.28 "$version" | sort -V)"
-        if [[ "${sorted%%$'\n'*}" == 3.28 ]]; then
+        sorted="$(printf '%s\n' 3.24 "$version" | sort -V)"
+        if [[ "${sorted%%$'\n'*}" == 3.24 ]]; then
             return
         fi
     fi
@@ -48,23 +48,11 @@ install_build_dependencies() {
     brew bundle install --file="$root/Brewfile.retinue-build"
     install_cmake
     install_missing \
-        automake automake \
         git git \
         jq jq \
-        libtool libtoolize \
-        ninja ninja \
         pkgconf pkg-config \
         python python3 \
-        sccache sccache \
-        vcpkg vcpkg
-
-    local aclocal_dir=""
-    if command -v aclocal >/dev/null 2>&1; then
-        aclocal_dir="$(aclocal --print-ac-dir 2>/dev/null || true)"
-    fi
-    if [[ -z "$aclocal_dir" || ! -f "$aclocal_dir/ax_pthread.m4" ]]; then
-        brew install autoconf-archive
-    fi
+        sccache sccache
 }
 
 install_dev_dependencies() {

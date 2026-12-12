@@ -11,9 +11,9 @@ brew install zeewanderer/sundries/retinue
 ```
 
 Retinue provides Warframe and Path of Exile 2 companions, a shared CLI/daemon,
-and the Warframe desktop GUI. See the [setup guide](https://github.com/ZeeWanderer/retinue#install).
+and the Warframe desktop GUI. See the [setup guide](https://zeewanderer.github.io/retinue/guides/installation/).
 The former `wfcli` formula migrates to `retinue`; the `wfcli` command remains available.
-Follow the [data migration guide](https://github.com/ZeeWanderer/retinue/blob/master/docs/data-sources.md#migrate-wfcli-storage)
+Follow the [data migration guide](https://zeewanderer.github.io/retinue/guides/data-sources/#migrate-wfcli-storage)
 to copy legacy settings and saved builds without overwriting existing Retinue data.
 
 ## Development
@@ -32,18 +32,10 @@ Install the toolchain required by `make build` in
 brew retinue-deps build
 ```
 
-The helper keeps Erlang, LLVM/libc++, MinGW-w64, Tesseract, and native libraries under Homebrew.
+The helper keeps Erlang, LLVM, MinGW-w64, Tesseract, and native libraries under Homebrew.
 It reuses suitable host build tools and installs missing ones. GNU Make and a
 Rust toolchain installed through [rustup](https://rustup.rs) must be available;
-CMake must be 3.28 or newer.
-
-The GUI build needs a shared vcpkg ports checkout. The helper installs the vcpkg
-executable if missing; no bootstrap or project-local checkout is needed:
-
-```bash
-git clone https://github.com/microsoft/vcpkg "$HOME/.local/share/vcpkg"
-export VCPKG_ROOT="$HOME/.local/share/vcpkg"
-```
+CMake must be 3.24 or newer.
 
 Install the build toolchain plus editor, test, preview, and packaging tools:
 
@@ -58,13 +50,13 @@ Both commands are idempotent.
 ### `build`
 
 - Erlang/OTP
-- LLVM with libc++
+- LLVM
 - MinGW-w64
 - Rebar3
 - Tesseract
 - libxkbcommon and Wayland
 
-Missing CMake, Autoconf tooling, Git, jq, Ninja, pkg-config, Python, sccache, or vcpkg
+Missing CMake, Git, jq, pkg-config, Python, or sccache
 are installed after the managed toolchains.
 
 ### `dev`
