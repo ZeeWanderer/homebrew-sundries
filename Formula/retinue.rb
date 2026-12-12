@@ -7,6 +7,12 @@ class Retinue < Formula
   license "Apache-2.0"
   head "https://github.com/ZeeWanderer/retinue.git", branch: "master"
 
+  bottle do
+    root_url "https://ghcr.io/v2/zeewanderer/sundries"
+    manifest_sha256 "c92e7bc690ad293f95dead61040434cfcf3c6c9c8abce5c4481c7c7e19bab1b9"
+    sha256 cellar: :any, x86_64_linux: "69e999cca9ce462654e08b07791c32b77c7097408a0aa12ccbe4228e09ae3237"
+  end
+
   depends_on "cmake" => :build
   depends_on "erlang" => :build
   depends_on "llvm" => :build
